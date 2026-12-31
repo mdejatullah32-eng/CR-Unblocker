@@ -338,3 +338,41 @@ h1, h2, h3, h4, h5, h6 {
 		margin-left: 0;
 	}
 }
+
+.auth-section {
+	padding: 14px;
+	border: 1px solid rgb(255 255 255 / 55%);
+	border-radius: 8px;
+	background-color: #9e3f12;
+}
+
+.auth-section label {
+	display: block;
+	margin: 8px 0 5px;
+	font-weight: bold;
+}
+
+.auth-section input[type="email"],
+.auth-section input[type="password"] {
+	width: 100%;
+	max-width: 420px;
+	box-sizing: border-box;
+	padding: 10px;
+	border: 1px solid #ddd;
+	border-radius: 4px;
+	font: inherit;
+}
+
+.auth-section .button-row {
+	margin-top: 14px;
+}
+
+.auth-section .cr-button:disabled {
+	opacity: 0.65;
+	cursor: wait;
+}
+
+.auth-error {
+	color: #fff2a8;
+	font-weight: bold;
+}

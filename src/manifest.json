@@ -6,9 +6,9 @@
   "homepage_url": "https://cr-unblocker.meganeko.dev/",
   "author": "めがねこ",
   "icons": {
-    "128": "icons/Crunchyroll-128.png",
+    "24": "icons/Crunchyroll-24.png",
     "48": "icons/Crunchyroll-48.png",
-    "24": "icons/Crunchyroll-24.png"
+    "128": "icons/Crunchyroll-128.png"
   },
   "permissions": [
     "activeTab",
@@ -18,13 +18,14 @@
     "webRequest",
     "webRequestBlocking",
     "proxy",
-    "tabs"
+    "tabs",
+    "https://identitytoolkit.googleapis.com/*"
   ],
   "browser_action": {
     "default_icon": {
-      "128": "icons/Crunchyroll-128.png",
+      "20": "icons/Crunchyroll-20.png",
       "40": "icons/Crunchyroll-40.png",
-      "20": "icons/Crunchyroll-20.png"
+      "128": "icons/Crunchyroll-128.png"
     },
     "default_title": "CR-Unblocker",
     "default_popup": "popup.html"
