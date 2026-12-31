@@ -181,7 +181,7 @@ function renderDebugLog(logs) {
 }
 
 function refreshDebugLog() {
-	browser.storage.local.get({ debugLogs: [] }, item=> {
+	browser.storage.local.get({ debugLogs: [] }, item => {
 		renderDebugLog(Array.isArray(item.debugLogs) ? item.debugLogs : []);
 	});
 }
@@ -377,7 +377,7 @@ proxyNoticeToggle.addEventListener('click', () => {
 	browser.storage.local.set({ proxyNoticeMinimized: minimized });
 });
 
-browser.storage.local.get({ proxyNoticeMinimized: false }, item=> {
+browser.storage.local.get({ proxyNoticeMinimized: false }, item => {
 	displayProxyNotice(item.proxyNoticeMinimized === true);
 });
 
@@ -523,7 +523,7 @@ signOutButton.addEventListener('click', () => {
 	setAuthSession(null);
 });
 
-browser.storage.local.get({ firebaseAuthSession: null }, item=> {
+browser.storage.local.get({ firebaseAuthSession: null }, item => {
 	const session = item.firebaseAuthSession;
 	if (session && session.email && session.idToken) {
 		setAuthSession(session);
