@@ -28,6 +28,22 @@
         </ul>
         <div class="tab-content">
             <div class="tab active" id="tab-settings">
+                <section class="settings-section auth-section" aria-labelledby="account-heading">
+                    <h2 id="account-heading">CR-Unblocker Account</h2>
+                    <p id="auth-status" role="status">Not signed in</p>
+                    <label for="auth-email">Email</label>
+                    <input type="email" id="auth-email" autocomplete="email" placeholder="you@example.com">
+                    <label for="auth-password">Password</label>
+                    <input type="password" id="auth-password" autocomplete="current-password" placeholder="At least 6 characters">
+                    <div class="button-row">
+                        <button type="button" id="auth-sign-in" class="cr-button compact-button">Sign in</button>
+                        <button type="button" id="auth-register" class="cr-button compact-button">Create account</button>
+                        <button type="button" id="auth-reset" class="cr-button compact-button">Forgot password?</button>
+                        <button type="button" id="auth-sign-out" class="cr-button compact-button" hidden>Sign out</button>
+                    </div>
+                    <p class="setting-help">Email and password authentication is provided by Firebase. Your password is sent directly to Firebase over HTTPS and is not stored by this extension.</p>
+                </section>
+
                 <section class="settings-section" aria-labelledby="settings-heading">
                     <h2 id="settings-heading">Settings</h2>
                     <div class="setting-field">
