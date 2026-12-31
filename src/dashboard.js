@@ -387,13 +387,13 @@ browser.storage.local.get({ proxyNoticeMinimized: false }, item => {
  * Uses Firebase Authentication's HTTPS API from the extension page.
  */
 const FIREBASE_CONFIG = {
-  "apiKey": "AIzaSyAZUGsLjoP5C4CltkGmU9zuRNpHFki9T5g",
-  "authDomain": "cr-unblocker-6418b.firebaseapp.com",
-  "projectId": "cr-unblocker-6418b",
-  "storageBucket": "cr-unblocker-6418b.firebasestorage.app",
-  "messagingSenderId": "706269726053",
-  "appId": "1:706269726053:web:35243a8d52ab33ea050d8c",
-  "measurementId": "G-1YPQYLYKHS"
+	apiKey: 'AIzaSyAZUGsLjoP5C4CltkGmU9zuRNpHFki9T5g',
+	authDomain: 'cr-unblocker-6418b.firebaseapp.com',
+	projectId: 'cr-unblocker-6418b',
+	storageBucket: 'cr-unblocker-6418b.firebasestorage.app',
+	messagingSenderId: '706269726053',
+	appId: '1:706269726053:web:35243a8d52ab33ea050d8c',
+	measurementId: 'G-1YPQYLYKHS'
 };
 const authStatus = document.getElementById('auth-status');
 const authEmail = document.getElementById('auth-email');
@@ -416,14 +416,14 @@ function setAuthSession(session) {
 	resetButton.hidden = Boolean(session);
 	authPassword.value = '';
 	if (session && session.email) {
-		setAuthMessage('Signed in as ' + session.email, false);
+		setAuthMessage(`Signed in as ${session.email}`, false);
 	} else {
 		setAuthMessage('Not signed in', false);
 	}
 }
 
 async function firebaseAuthRequest(endpoint, payload) {
-	const response = await fetch('https://identitytoolkit.googleapis.com/v1/' + endpoint + '?key=' + FIREBASE_CONFIG.apiKey, {
+	const response = await fetch(`https://identitytoolkit.googleapis.com/v1/${endpoint}?key=${FIREBASE_CONFIG.apiKey}`, {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify(payload)
@@ -449,7 +449,7 @@ async function firebaseAuthRequest(endpoint, payload) {
 function getAuthInput() {
 	const email = authEmail.value.trim();
 	const password = authPassword.value;
-	if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+	if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
 		throw new Error('Enter a valid email address.');
 	}
 	return { email: email, password: password };
@@ -505,7 +505,7 @@ registerButton.addEventListener('click', async () => {
 resetButton.addEventListener('click', async () => {
 	try {
 		const email = authEmail.value.trim();
-		if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+		if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
 			throw new Error('Enter your email address first.');
 		}
 		resetButton.disabled = true;
