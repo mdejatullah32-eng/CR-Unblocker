@@ -380,3 +380,152 @@ proxyNoticeToggle.addEventListener('click', () => {
 browser.storage.local.get({ proxyNoticeMinimized: false }, item => {
 	displayProxyNotice(item.proxyNoticeMinimized === true);
 });
+
+
+/**
+ * Firebase email/password account actions.
+ * Uses Firebase Authentication's HTTPS API from the extension page.
+ */
+const FIREBASE_CONFIG = {
+  "apiKey": "AIzaSyAZUGsLjoP5C4CltkGmU9zuRNpHFki9T5g",
+  "authDomain": "cr-unblocker-6418b.firebaseapp.com",
+  "projectId": "cr-unblocker-6418b",
+  "storageBucket": "cr-unblocker-6418b.firebasestorage.app",
+  "messagingSenderId": "706269726053",
+  "appId": "1:706269726053:web:35243a8d52ab33ea050d8c",
+  "measurementId": "G-1YPQYLYKHS"
+};
+const authStatus = document.getElementById('auth-status');
+const authEmail = document.getElementById('auth-email');
+const authPassword = document.getElementById('auth-password');
+const signInButton = document.getElementById('auth-sign-in');
+const registerButton = document.getElementById('auth-register');
+const resetButton = document.getElementById('auth-reset');
+const signOutButton = document.getElementById('auth-sign-out');
+
+function setAuthMessage(message, isError) {
+	authStatus.textContent = message;
+	authStatus.classList.toggle('auth-error', Boolean(isError));
+}
+
+function setAuthSession(session) {
+	browser.storage.local.set({ firebaseAuthSession: session || null });
+	signOutButton.hidden = !session;
+	signInButton.hidden = Boolean(session);
+	registerButton.hidden = Boolean(session);
+	resetButton.hidden = Boolean(session);
+	authPassword.value = '';
+	if (session && session.email) {
+		setAuthMessage('Signed in as ' + session.email, false);
+	} else {
+		setAuthMessage('Not signed in', false);
+	}
+}
+
+async function firebaseAuthRequest(endpoint, payload) {
+	const response = await fetch('https://identitytoolkit.googleapis.com/v1/' + endpoint + '?key=' + FIREBASE_CONFIG.apiKey, {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify(payload)
+	});
+	const data = await response.json();
+	if (!response.ok) {
+		const code = data.error && data.error.message ? data.error.message : 'Authentication request failed';
+		const messages = {
+			EMAIL_EXISTS: 'This email is already registered.',
+			INVALID_EMAIL: 'Enter a valid email address.',
+			INVALID_PASSWORD: 'Password is incorrect or too short.',
+			WEAK_PASSWORD: 'Choose a stronger password (at least 6 characters).',
+			EMAIL_NOT_FOUND: 'No account was found with this email.',
+			INVALID_LOGIN_CREDENTIALS: 'Email or password is incorrect.',
+			USER_DISABLED: 'This account has been disabled.',
+			TOO_MANY_ATTEMPTS_TRY_LATER: 'Too many attempts. Try again later.'
+		};
+		throw new Error(messages[code] || code.replace(/_/g, ' '));
+	}
+	return data;
+}
+
+function getAuthInput() {
+	const email = authEmail.value.trim();
+	const password = authPassword.value;
+	if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+		throw new Error('Enter a valid email address.');
+	}
+	return { email: email, password: password };
+}
+
+signInButton.addEventListener('click', async () => {
+	try {
+		const credentials = getAuthInput();
+		if (!credentials.password) {
+			throw new Error('Enter your password.');
+		}
+		signInButton.disabled = true;
+		setAuthMessage('Signing in...', false);
+		const result = await firebaseAuthRequest('accounts:signInWithPassword', {
+			email: credentials.email,
+			password: credentials.password,
+			returnSecureToken: true
+		});
+		setAuthSession({ email: result.email, localId: result.localId, idToken: result.idToken, refreshToken: result.refreshToken, expiresIn: result.expiresIn });
+	} catch (error) {
+		setAuthMessage(error.message, true);
+	} finally {
+		signInButton.disabled = false;
+	}
+});
+
+registerButton.addEventListener('click', async () => {
+	try {
+		const credentials = getAuthInput();
+		if (credentials.password.length < 6) {
+			throw new Error('Password must be at least 6 characters.');
+		}
+		registerButton.disabled = true;
+		setAuthMessage('Creating account...', false);
+		const result = await firebaseAuthRequest('accounts:signUp', {
+			email: credentials.email,
+			password: credentials.password,
+			returnSecureToken: true
+		});
+		await firebaseAuthRequest('accounts:sendOobCode', {
+			requestType: 'VERIFY_EMAIL',
+			idToken: result.idToken
+		});
+		setAuthSession({ email: result.email, localId: result.localId, idToken: result.idToken, refreshToken: result.refreshToken, expiresIn: result.expiresIn });
+		setAuthMessage('Account created. Please check your inbox to verify your email.', false);
+	} catch (error) {
+		setAuthMessage(error.message, true);
+	} finally {
+		registerButton.disabled = false;
+	}
+});
+
+resetButton.addEventListener('click', async () => {
+	try {
+		const email = authEmail.value.trim();
+		if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+			throw new Error('Enter your email address first.');
+		}
+		resetButton.disabled = true;
+		setAuthMessage('Sending password reset email...', false);
+		await firebaseAuthRequest('accounts:sendOobCode', { requestType: 'PASSWORD_RESET', email: email });
+		setAuthMessage('Password reset email sent. Check your inbox.', false);
+	} catch (error) {
+		setAuthMessage(error.message, true);
+	} finally {
+		resetButton.disabled = false;
+	}
+});
+
+signOutButton.addEventListener('click', () => {
+	setAuthSession(null);
+});
+
+browser.storage.local.get({ firebaseAuthSession: null }, item => {
+	const session = item.firebaseAuthSession;
+	if (session && session.email && session.idToken) {
+		setAuthSession(session);
+	}
+});
